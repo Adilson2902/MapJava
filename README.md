@@ -28,3 +28,13 @@ Nesse exemplo, `casa` e `jardim` aparecem duas vezes cada e correspondem a 40% d
 - O programa usa a codificação padrão do ambiente. Prefira entrada e terminal em UTF-8.
 
 O modo `--test` cobre contagem acumulada, entrada vazia, caracteres acentuados, desempates, porcentagens e limites. Qualquer falha encerra o processo com erro.
+
+## Concordância de texto
+
+Encontre expressões recorrentes, confira onde aparecem e observe o contexto de cada termo.
+
+Baixe o repositório e abra [o painel local](concordancia/index.html) no navegador. O exemplo já vem preenchido. Cole um texto com quebras de linha. Em Ignorar, separe palavras por espaço. A busca de contexto aceita uma palavra ou expressão inteira. Use **Fixar referência**, altere os parâmetros e clique em **Analisar** para comparar os indicadores.
+
+Até 20 mil palavras e 5000 expressões distintas. Os grupos não cruzam linhas nem palavras ignoradas. Posição é a contagem de palavras no texto original. O trecho exibe até três palavras de cada lado. A análise roda localmente e não altera a aplicação. Use dados fictícios. O CSV respeita a busca e a ordenação. O JSON inclui toda a entrada e os parâmetros.
+
+Para testar o cálculo com Node.js 18 ou superior, execute `node --test concordancia/concordancia.test.cjs`.
