@@ -1,0 +1,30 @@
+# Frequência de palavras com Map
+
+O programa lê texto da entrada padrão e usa `HashMap.merge` para acumular contagens por termo. O relatório ordena por frequência decrescente e, em empates, pela ordem natural das strings em Java. Cada linha mostra contagem, percentual do texto inteiro e termo.
+
+## Execução
+
+Use um JDK 17 ou superior. Execute na pasta do projeto.
+
+```sh
+java Frequencias.java --demo
+java Frequencias.java 5
+java Frequencias.java --test
+```
+
+No modo interativo, digite o texto em uma ou mais linhas e finalize com `:fim` em uma linha isolada. Também é possível enviar texto por um pipe.
+
+```sh
+printf 'Casa, casa e jardim. Jardim!\n' | java Frequencias.java 2
+```
+
+Nesse exemplo, `casa` e `jardim` aparecem duas vezes cada e correspondem a 40% dos cinco termos, individualmente. O limite padrão é 10 e pode variar entre 1 e 100.
+
+## Como funciona e limites
+
+- A normalização NFC agrupa grafias Unicode equivalentes e letras maiúsculas viram minúsculas. Acentos continuam significativos.
+- Pontuação e hífens separam palavras. Números contam como termos e não há filtragem de palavras comuns.
+- O processamento é incremental por linha. A memória cresce com a quantidade de termos distintos e o tamanho da maior linha. O ranking ordena todos os termos distintos antes de aplicar o limite.
+- O programa usa a codificação padrão do ambiente. Prefira entrada e terminal em UTF-8.
+
+O modo `--test` cobre contagem acumulada, entrada vazia, caracteres acentuados, desempates, porcentagens e limites. Qualquer falha encerra o processo com erro.
