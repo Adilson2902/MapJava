@@ -15,12 +15,23 @@ public final class Frequencias {
     private static final Pattern TOKEN = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*");
     private final Map<String, Long> contagens = new HashMap<>();
     private long total;
+    private final boolean pares;
+
+    public Frequencias() { this(false); }
+
+    public Frequencias(boolean pares) { this.pares = pares; }
 
     void adicionar(String linha) {
         String normalizada = Normalizer.normalize(linha.toLowerCase(Locale.ROOT), Normalizer.Form.NFC);
         Matcher tokens = TOKEN.matcher(normalizada);
+        String anterior = null;
         while (tokens.find()) {
-            contagens.merge(tokens.group(), 1L, Long::sum);
+            String atual = tokens.group();
+            String chave = pares ? anterior + " " + atual : atual;
+            boolean contar = !pares || anterior != null;
+            anterior = atual;
+            if (!contar) continue;
+            contagens.merge(chave, 1L, Long::sum);
             total++;
         }
     }
@@ -38,7 +49,7 @@ public final class Frequencias {
 
     String resumo(int limite) {
         StringBuilder texto = new StringBuilder();
-        texto.append("Total de termos: ").append(total)
+        texto.append(pares ? "Total de pares: " : "Total de termos: ").append(total)
                 .append(" | Distintos: ").append(contagens.size()).append('\n');
         for (var par : ranking(limite)) {
             texto.append(String.format(Locale.forLanguageTag("pt-BR"), "%d\t%.1f%%\t%s%n",
@@ -70,12 +81,20 @@ public final class Frequencias {
             try { f.ranking(limite); throw new AssertionError("limite inválido"); }
             catch (IllegalArgumentException esperado) { /* rejeição esperada */ }
         }
-        System.out.println("10 verificações concluídas.");
+        Frequencias duplas = new Frequencias(true);
+        duplas.adicionar("um");
+        duplas.adicionar("Café com CAFE\u0301 com pão");
+        verificar(duplas.total == 4, "não cruza linhas");
+        verificar(duplas.ranking(1).equals(List.of(Map.entry("café com", 2L))), "pares com acentos");
+        verificar(duplas.resumo(1).contains("50,0%"), "percentual de pares");
+        System.out.println("13 verificações concluídas.");
     }
 
     public static void main(String[] args) throws IOException {
         if (args.length == 1 && args[0].equals("--test")) { testar(); return; }
-        Frequencias f = new Frequencias();
+        boolean pares = args.length > 0 && args[0].equals("--pares");
+        if (pares) args = java.util.Arrays.copyOfRange(args, 1, args.length);
+        Frequencias f = new Frequencias(pares);
         if (args.length == 1 && args[0].equals("--demo")) {
             f.adicionar("Código com café. Café com Java. Java com código!");
             System.out.print(f.resumo(10));
@@ -86,7 +105,7 @@ public final class Frequencias {
             limite = args.length == 0 ? 10 : Integer.parseInt(args[0]);
             if (args.length > 1 || limite < 1 || limite > 100) throw new NumberFormatException();
         } catch (NumberFormatException erro) {
-            System.err.println("Uso: java Frequencias.java [1..100 | --demo | --test]");
+            System.err.println("Uso: java Frequencias.java [--pares] [1..100 | --demo] ou --test");
             System.exit(2);
             return;
         }

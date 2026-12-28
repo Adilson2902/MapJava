@@ -2,6 +2,10 @@
 
 O programa lê texto da entrada padrão e usa `HashMap.merge` para acumular contagens por termo. O relatório ordena por frequência decrescente e, em empates, pela ordem natural das strings em Java. Cada linha mostra contagem, percentual do texto inteiro e termo.
 
+## Pares de palavras
+
+Execute `java Frequencias.java --pares 5` para encontrar as cinco duplas mais frequentes. Em “café com café com pão”, o par “café com” aparece duas vezes entre quatro duplas. Os pares podem se sobrepor e nunca cruzam linhas. A pontuação separa palavras, sem reiniciar o par. O percentual usa o total de duplas.
+
 ## Execução
 
 Use um JDK 17 ou superior. Execute na pasta do projeto.
